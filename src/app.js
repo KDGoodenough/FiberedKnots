@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:true});
 let current=getModel(models[2]),camera={},zoom=1,angle=0,playing=false,stopAt=null;
 let ras=null,W=0,H=0,dirty=false,animating=false,lastFrame=0,qualityTimer,frameRequest,safetyTimer;
-let refining=false,activeTrack=false;
+let refining=false,activeTrack=$('trace').checked;
 const pointerMap=new Map();
 const gallery=$('gallery');
 const neutral=()=>{camera={tilt:current.tilt,yaw:current.yaw,roll:current.roll};zoom=1};
@@ -61,30 +61,27 @@ function selectModel(m){
   $('name').textContent=m.title;
   canvas.setAttribute('aria-label',m.title+'. Drag to rotate and pinch or scroll to zoom.');
   invalidate();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)start();
 }
-function progress(el){el.style.setProperty('--t',(el.value/el.max*100)+'%')}
 function atEnd(){return activeTrack&&angle>=current.limit*360-1e-6}
 function turnNumber(){return Math.floor((angle+1e-7)/360)}
 function within(){return angle>0&&angle%360===0?360:angle%360}
 function showTrack(v){
-  activeTrack=$('trace').checked=v;
-  if(v&&angle>current.limit*360)angle=within();
+  activeTrack=v;
+  if(v&&angle>current.limit*360){
+    angle=within();
+    if(playing)setStop();
+  }
   invalidate();
 }
 function updateLabels(){
-  const a=within(),n=turnNumber();
-  $('phase').value=a;
-  const actual=a%1===.5&&!playing?a:Math.round(a);
-  $('degrees').textContent=actual+'°';
-  progress($('phase'));
+  const n=turnNumber(),phase=$('phase');
+  phase.value=within()/360*100;
+  phase.style.setProperty('--t',phase.value+'%');
   $('turns').hidden=!activeTrack;
   const turns=n+(n===1?' turn':' turns');
   if($('turns').textContent!==turns)$('turns').textContent=turns;
-  const action=atEnd()?'Replay':'One turn';
-  if($('turn').lastChild.textContent!==action){
-    $('turn').lastChild.textContent=action;
-    $('turn').title=atEnd()?'Start over and follow the first turn':'Animate to the next return';
-  }
+  if(!playing)playIcon();
 }
 function render(quick){
   updateLabels();
@@ -92,9 +89,11 @@ function render(quick){
   const upper=$('choose').getBoundingClientRect().bottom;
   const lower=document.querySelector('footer').getBoundingClientRect().top;
   const h=Math.max(65,lower-upper),w=box.width;
-  const scale=Math.min(quick?1.12:2.6,Math.max(1,window.devicePixelRatio)*(quick?1:1.36),
+  const density=Math.min(quick?1.12:2.6,Math.max(1,window.devicePixelRatio)*(quick?1:1.36),
     Math.sqrt((quick?540000:2600000)/(box.width*box.height)));
-  const width=Math.max(1,Math.round(box.width*scale)),height=Math.max(1,Math.round(box.height*scale));
+  const scale=renderScale*density;
+  const width=renderScale*Math.max(1,Math.round(box.width*density));
+  const height=renderScale*Math.max(1,Math.round(box.height*density));
   if(!ras||W!==width||H!==height){
     canvas.width=W=width;canvas.height=H=height;
     ras=raster(ctx,W,H);
@@ -140,29 +139,30 @@ function tick(){
 }
 function playIcon(){
   $('play').querySelector('use').setAttribute('href',playing?'#i-pause':'#i-play');
-  $('play').setAttribute('aria-label',playing?'Pause':'Play');
+  const label=playing?'Pause':atEnd()?'Replay':'Play';
+  $('play').setAttribute('aria-label',label);
+  $('play').title=label+' (space)';
 }
 function pause(){
   playing=false;stopAt=null;refining=false;
   playIcon();invalidate();
 }
-function start(target=null){
-  if(atEnd())angle=0;
-  stopAt=target;lastFrame=performance.now();playing=true;playIcon();schedule();
+function setStop(){
+  stopAt=$('mode').value==='once'?360*(turnNumber()+1):null;
 }
-function oneTurn(){
-  if(!activeTrack)showTrack(true);
+function start(){
   if(atEnd())angle=0;
-  start(360*(turnNumber()+1));
+  setStop();lastFrame=performance.now();playing=true;playIcon();schedule();
 }
 function resetPhase(){pause();angle=0;invalidate()}
 function togglePlay(){if(playing)pause();else start()}
-$('play').onclick=togglePlay;$('rewind').onclick=resetPhase;$('turn').onclick=oneTurn;
+$('play').onclick=togglePlay;$('rewind').onclick=resetPhase;
+$('mode').onchange=()=>{if(playing)setStop()};
 let scrubBase=null;
 $('phase').oninput=e=>{
   pause();
   scrubBase??=Math.max(0,Math.ceil(angle/360)-1)*360;
-  angle=scrubBase+Number(e.target.value);
+  angle=scrubBase+Number(e.target.value)*360/100;
   invalidate(true);
 };
 $('phase').onchange=()=>{scrubBase=null;invalidate()};
