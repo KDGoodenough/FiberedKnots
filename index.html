@@ -1,0 +1,1479 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08101c">
+  <title>Fibered Knots</title>
+  <style>:root {
+  color-scheme:dark;
+  --bg:#080f1c;--fg:#f0f5ff;--teal:#66e5d6;--line:rgba(164,195,231,.16);
+  --pink:#ff82ac;--panel:rgba(16,28,44,.92);--edge:clamp(16px,2.7vw,50px);
+  font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body,h1,h2{margin:0}
+body{background:var(--bg);color:var(--fg);overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
+main{width:100%;height:100vh;height:100dvh;position:relative;overflow:hidden;isolation:isolate}
+.backdrop,#scene{position:absolute;inset:0}
+.backdrop{background:radial-gradient(ellipse at 50% 46%,#112940 0%,#0a192b 37%,#080f1c 76%)}
+.backdrop:after{content:'';position:absolute;inset:0;background:radial-gradient(circle,#9ebfde26 .8px,transparent 1px) center/26px 26px;mask-image:radial-gradient(ellipse at 50% 52%,black 12%,#000b 54%, transparent 88%)}
+#scene{width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-3px;mask-image:linear-gradient(to bottom,transparent 0%,black 12%,black 80%,transparent 99%)}
+#scene.drag{cursor:grabbing}
+[hidden],.defs{display:none!important}
+button,input,select{margin:0;font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+button,.row,.brand,.bar,.dialogHeader,.outlined,.toggles,.toggle{display:flex;align-items:center}
+button{justify-content:center;gap:8px;font-size:14px;font-weight:500;transition:background .16s,color .16s,border .16s;border-radius:9px}
+button:hover,.outlined:hover{background:#96bfff13;color:white}
+button:active{background:#98dfff1c}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header{position:absolute;inset:max(12px,env(safe-area-inset-top)) var(--edge) auto;height:clamp(60px,8vh,96px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;pointer-events:none}
+.brand{font-size:22px;font-weight:600;letter-spacing:-.7px;gap:10px;white-space:nowrap}
+#logo{width:39px;height:39px}
+h1,#expand{pointer-events:auto}
+#choose{font-size:clamp(25px,3.8vh,37px);letter-spacing:-.035em;font-weight:550;line-height:1.2;gap:13px;border:1px solid var(--line);border-radius:16px;background:#12243ad6;backdrop-filter:blur(16px);padding:9px 16px 10px 21px;white-space:nowrap}
+#choose svg{color:var(--teal);stroke-width:2.25;width:.7em;height:.7em}
+#choose:hover{background:#1b3249;border-color:#66e5d680}
+.outlined{height:40px;border-radius:11px;background:#111f3199;border:1px solid var(--line);padding:0 14px;color:#dbe5f3;backdrop-filter:blur(20px)}
+.square{width:40px;height:40px;padding:0}
+#expand{justify-self:end}
+.panel,dialog{background:var(--panel);border:1px solid var(--line);box-shadow:0 14px 40px #01081733,inset 0 1px rgba(255,255,255,.025);backdrop-filter:blur(22px);border-radius:19px}
+.camera{position:absolute;top:46%;right:var(--edge);transform:translateY(-50%);padding:4px;border-radius:14px}
+.camera button{width:37px;height:38px;color:#cbd6e4}
+.camera button+button{margin-top:2px}
+#home{margin-top:6px;position:relative}
+#home:before{content:'';position:absolute;top:-3px;width:68%;border-top:1px solid var(--line)}
+#home svg{width:18px}
+footer{position:absolute;bottom:max(clamp(14px,3.3vh,44px),env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(685px,100% - 2*var(--edge));pointer-events:none}
+.toggles{gap:26px;justify-content:center;margin:0 auto 9px;width:max-content}
+.toggle{--accent:var(--teal);position:relative;font-size:14px;cursor:pointer;min-height:38px;gap:9px;color:#dce7f3;text-shadow:0 1px 5px #000,0 1px 9px #000;pointer-events:auto}
+.toggle:last-child{--accent:var(--pink)}
+.toggle input{position:absolute;opacity:0;inset:0;width:100%;height:100%}
+.toggle i{display:block;width:34px;height:20px;border-radius:15px;background:#415169;transition:background .16s}
+.toggle i:before{display:block;content:'';width:14px;height:14px;background:#e6effc;border-radius:50%;margin:3px;transition:transform .16s}
+.toggle input:checked+i{background:var(--accent)}
+.toggle input:checked+i:before{transform:translateX(14px);background:#10232b}
+.toggle input:focus-visible+i{outline:2px solid white;outline-offset:3px}
+.bar{pointer-events:auto;padding:14px 18px;gap:14px;background:#111e30eb;border-radius:20px}
+.bar button:active{transform:scale(.97)}
+#play{width:48px;height:48px;border-radius:50%;background:var(--teal);color:#082129;flex-shrink:0}
+#play:hover{background:#90fff3}
+#play svg{width:23px;height:23px}
+#rewind{width:30px;height:40px;color:#cad6e5}
+#rewind svg{width:19px}
+.slider{flex:1;margin:0 10px 0 4px;min-width:60px}
+.row{font-size:14px;color:#dbe7f6;font-weight:500;margin-bottom:1px;justify-content:space-between;font-variant-numeric:tabular-nums}
+#turns{color:var(--pink)}
+output{color:var(--teal);font-size:15px;font-weight:600;min-width:48px;text-align:right}
+#phase{--t:0%;appearance:none;display:block;width:100%;height:23px;touch-action:none;background:linear-gradient(to right,var(--teal) var(--t),#334259 var(--t)) left center/100% 4px no-repeat;border-radius:12px}
+#phase::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border:none;border-radius:100%;background:var(--teal);box-shadow:0 1px 5px #0005}
+#phase::-moz-range-thumb{width:15px;height:15px;border:none;border-radius:100%;background:var(--teal)}
+.speed{position:relative;padding:0}
+.speed select{height:100%;padding:0 28px 0 12px;appearance:none;font-size:14px;border-radius:inherit}
+.speed option{background:#142139}
+.speed svg{pointer-events:none;position:absolute;right:8px;width:13px}
+#turn{white-space:nowrap;gap:7px;min-width:118px}
+#turn svg{width:17px}
+dialog{color:var(--fg);margin:auto;width:min(592px,95vw);max-height:95dvh;overflow:auto;scrollbar-width:thin;padding:0;background:#101d2ff7}
+dialog::backdrop{background:#030913aa;backdrop-filter:blur(9px)}
+.dialogHeader{position:sticky;top:0;z-index:1;justify-content:space-between;padding:11px 15px 9px 23px;background:#101d2f}
+h2{font-size:21px;letter-spacing:-.5px;font-weight:600}
+#catalog{padding:0 17px 17px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#catalog button{justify-content:flex-start;gap:12px;border:1px solid var(--line);text-align:left;background:#18273a;padding:0 13px;border-radius:12px;line-height:1.2;font-size:15px;height:clamp(44px,13dvh - 18px,68px)}
+#catalog canvas{height:min(88%,50px);aspect-ratio:1;filter:grayscale(.8);opacity:.88}
+#catalog button:hover{background:#23374c}
+#catalog svg{margin-left:auto;width:17px;stroke-width:2.5;visibility:hidden}
+#catalog [aria-pressed=true]{border-color:#57d8c883;background:#153b43;color:var(--teal)}
+#catalog [aria-pressed=true] canvas{filter:none;opacity:1}
+#catalog [aria-pressed=true] svg{visibility:visible}
+@media(max-width:850px){
+  .brand{font-size:19px;gap:7px}#logo{width:34px;height:34px}
+  #choose{font-size:25px;padding:8px 13px 9px 17px}
+  .bar{gap:9px}
+}
+@media(max-width:700px){
+  header{grid-template-columns:1fr auto;grid-template-rows:40px auto;row-gap:12px;height:auto}
+  h1{grid-area:2/1/3/3;justify-self:center}
+  #choose{font-size:23px;gap:10px;border-radius:14px}
+  .camera{right:12px;top:21%;padding:1px}
+  #zoomIn,#zoomOut,#home:before{display:none}
+  #home{margin:0}
+  footer{bottom:max(12px,env(safe-area-inset-bottom))}
+  .toggles{margin-bottom:5px;gap:20px}
+  .toggle{min-height:42px}
+  .bar{padding:11px 14px;display:grid;grid-template-columns:44px 38px 1fr 59px 112px;gap:5px;border-radius:18px}
+  .slider{grid-area:1/1/2/6;margin:0 3px}
+  #play{width:43px;height:43px}
+  #rewind{width:36px}
+  .speed{grid-column:4}.speed select{padding-left:9px}
+  #turn{padding:0 7px;min-width:0}
+  #scene{mask-image:linear-gradient(to bottom,transparent 0%,black 18%,black 74%,transparent 94%)}
+}
+@media(max-width:530px){
+  #catalog{padding:0 9px 10px;gap:6px}
+  #catalog button{padding:0 6px;gap:6px;font-size:14px}
+  #catalog canvas{height:min(80%,10vw)}
+  #catalog svg{display:none}
+  .dialogHeader{padding:8px 7px 8px 15px}
+  h2{font-size:19px}
+}
+@media(max-width:360px){
+  :root{--edge:10px}
+  .bar{padding-inline:8px;grid-template-columns:41px 30px 1fr 54px 106px}
+  .toggles{gap:14px}.toggle{gap:6px}
+}
+@media(max-height:540px) and (min-width:530px){
+  header{height:46px;inset:5px 13px auto;grid-template-columns:1fr auto 1fr;grid-template-rows:auto}
+  h1{grid-area:auto}.brand{font-size:17px}#logo{width:30px;height:30px}
+  #choose{font-size:20px;padding:6px 12px}
+  .camera{top:43%}.camera button{height:33px;width:34px}
+  footer{bottom:max(5px,env(safe-area-inset-bottom));width:min(640px,96%)}
+  .bar{display:flex;gap:7px;padding:5px 11px}
+  .toggles{margin-bottom:0}.toggle{min-height:33px}
+  #play{width:39px;height:39px}
+  .slider{margin:0 5px}
+  #turn{padding:0 8px;min-width:104px}
+  #scene{mask-image:none}
+  dialog{width:min(900px,96vw)}
+  .dialogHeader{padding:3px 8px 3px 15px}
+  #catalog{grid-template-columns:repeat(4,minmax(0,1fr));padding:0 9px 9px;gap:5px}
+  #catalog button{height:clamp(41px,23dvh - 18px,66px);font-size:14px;gap:6px;padding:0 6px}
+  #catalog canvas{height:min(80%,5vw)}
+  #catalog svg{display:none}
+}
+</style>
+</head>
+<body>
+  <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-max" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M4 8h4V4m8 0v4h4M4 16h4v4m8 0v-4h4"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 2.1 8M4 4v6h6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M6.5 4.9a1.2 1.2 0 0 1 1.8-1.1L21 11a1.2 1.2 0 0 1 0 2L8.3 20.2a1.2 1.2 0 0 1-1.8-1.1Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M4.6 16.8A8.6 8.6 0 1 1 12 21m-2-4-5.8.2L4 11.4"/></symbol>
+    <symbol id="i-start" viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7Z"/></symbol>
+  </svg>
+  <main>
+    <div class="backdrop"></div>
+    <canvas id="scene" tabindex="0" aria-label="Trefoil. Drag to rotate and pinch or scroll to zoom."></canvas>
+    <header>
+      <div class="brand">
+        <canvas id="logo" width="128" height="128" aria-hidden="true"></canvas>
+        <span>Fibered Knots</span>
+      </div>
+      <h1>
+        <button id="choose" aria-haspopup="dialog" aria-controls="gallery" title="Choose a knot">
+          <span id="name">Trefoil</span><svg aria-hidden="true"><use href="#i-down"/></svg>
+        </button>
+      </h1>
+      <button id="expand" class="outlined square" aria-label="Full screen" title="Full screen"><svg><use href="#i-max"/></svg></button>
+    </header>
+    <div class="camera panel">
+      <button id="zoomIn" aria-label="Zoom in" title="Zoom in"><svg><use href="#i-plus"/></svg></button>
+      <button id="zoomOut" aria-label="Zoom out" title="Zoom out"><svg><use href="#i-minus"/></svg></button>
+      <button id="home" aria-label="Reset camera" title="Reset camera"><svg><use href="#i-reset"/></svg></button>
+    </div>
+    <footer>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="contours" checked><i></i>Contour lines</label>
+        <label class="toggle"><input type="checkbox" id="trace"><i></i>Track a loop</label>
+      </div>
+      <div class="bar panel">
+        <button id="play" aria-label="Play" title="Play or pause (space)"><svg><use href="#i-play"/></svg></button>
+        <button id="rewind" aria-label="Back to start" title="Back to start"><svg><use href="#i-start"/></svg></button>
+        <div class="slider">
+          <div class="row"><label for="phase">Page angle</label><span id="turns" hidden></span><output id="degrees" for="phase">0°</output></div>
+          <input id="phase" type="range" min="0" max="360" step="0.5" value="0">
+        </div>
+        <label class="speed outlined">
+          <select id="speed" aria-label="Playback speed">
+            <option value=".25">¼×</option><option value=".5">½×</option>
+            <option value="1" selected>1×</option><option value="2">2×</option>
+          </select>
+          <svg><use href="#i-down"/></svg>
+        </label>
+        <button id="turn" class="outlined" title="Animate to the next return"><svg><use href="#i-turn"/></svg>One turn</button>
+      </div>
+    </footer>
+  </main>
+  <dialog id="gallery" aria-labelledby="galleryTitle">
+    <div class="dialogHeader">
+      <h2 id="galleryTitle">Choose a knot</h2>
+      <button class="square" id="galleryClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div id="catalog"></div>
+  </dialog>
+  <script>/*
+ * A page of arg(z^p + w^q), on |z|²+|w|²=1. Each pair of roots
+ * labels two patches, one with Im z^p positive and one negative.
+ * For a positive patch take a=arg z^p and b=-arg w^q, a,b>0.
+ * Im F=0 gives |z|^p / |w|^q = sin b / sin a. Re F>=0 is
+ * equivalent to a+b<=π, with equality on the knot.
+ */
+function makeTorusPage(p,q,res=30) {
+  if(!Number.isInteger(p)||!Number.isInteger(q)||p<2||q<2)
+    throw new RangeError("Use integer powers at least two.");
+  const PI=Math.PI, {sin,cos}=Math;
+  const nx=Math.max(6,Math.round(res*.8)), ny=Math.max(4,Math.round(res*.46));
+  // Solve the monotone equation sin(t)^p = ratio cos(t)^q.
+  function radii(ratio){
+    let lo=0, hi=PI/2;
+    for(let i=0;i<52;i++){
+      const t=(lo+hi)*.5;
+      if(sin(t)**p < ratio*cos(t)**q) lo=t;
+      else hi=t;
+    }
+    const t=(lo+hi)*.5;
+    return [sin(t),cos(t)];
+  }
+  // Weighted angular interpolation regularises the order-p and order-q
+  // roots at the two axis vertices. x runs from the w to the z axis.
+  // y=0 is the positive-real seam and y=1 is the knot.
+  function chart(i,j){
+    const x=i/nx, u=1-x, y=j/ny;
+    if(j===0 && i===0)return [0,1,0,0];
+    if(j===0 && i===nx)return [1,0,0,0];
+    if(i===0)return [...radii(y**p),PI,0];
+    if(i===nx)return [...radii(1/y**q),0,PI];
+    if(j===ny)return [...radii(1),u*PI,x*PI];
+    const A=sin(x*PI/p), B=sin(u*PI/p), C=sin(u*PI/q), D=sin(x*PI/q);
+    const L=B*(u+x*y)**(q-2), R=D*(x+u*y)**(p-2);
+    if(j===0) return [...radii(q*sin(PI/q)*R*A/(p*sin(PI/p)*L*C)),0,0];
+    const a=p*Math.atan2(y*L*sin(PI/p),A+y*L*cos(PI/p));
+    const b=q*Math.atan2(y*R*sin(PI/q),C+y*R*cos(PI/q));
+    return [...radii(sin(b)/sin(a)),a,b];
+  }
+  const base=Array.from({length:ny+1},(_,j)=>Array.from({length:nx+1},(_,i)=>chart(i,j)));
+  const points=[],faces=[],ids=new Map(),edges=new Map();
+  function add(P){
+    const key=P.map(v=>Math.round(v*1e10)).join(',');
+    if(!ids.has(key)) {ids.set(key,points.length); points.push(P)}
+    return ids.get(key);
+  }
+  for(let m=0;m<p;m++) for(let n=0;n<q;n++) for(const sign of [1,-1]){
+    const grid=base.map(row=>row.map(([r,s,a,b])=>{
+      const alpha=(2*PI*m+sign*a)/p, beta=(2*PI*n-sign*b)/q;
+      return add([r*cos(alpha),r*sin(alpha),s*cos(beta),s*sin(beta)]);
+    }));
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+      const a=grid[j][i],b=grid[j][i+1],c=grid[j+1][i+1],d=grid[j+1][i];
+      const h=sign>0?[a,b,c,d]:[a,d,c,b];
+      // Choose the shorter diagonal in the metric of the ambient S³.
+      const distance=(i,j)=>points[i].reduce((r,x,t)=>r+(x-points[j][t])**2,0);
+      if(distance(a,c)>distance(b,d))h.push(h.shift());
+      faces.push([h[0],h[1],h[2]],[h[0],h[2],h[3]]);
+    }
+    for(let i=0;i<nx;i++){
+      const a=grid[ny][i],b=grid[ny][i+1];
+      if(sign>0)edges.set(b,a);else edges.set(a,b);
+    }
+  }
+  const boundaries=[];
+  while(edges.size){
+    const start=edges.keys().next().value,loop=[];
+    let i=start;
+    do{
+      if(!edges.has(i))throw new Error('Unclosed knot');
+      loop.push(i);const j=edges.get(i);edges.delete(i);i=j;
+    }while(i!==start);
+    boundaries.push(loop);
+  }
+  return {points,faces,boundaries};
+}
+
+// Homogeneous three-braids. 'a' is a positive σ₂ and 'b' is a negative σ₁.
+// In u = z/(L |w|²) use the cubic u³ − 3 a(t)² u + b(t). Its critical
+// values are −2(1+zeta)e^(ipt) and 2(1−zeta)e^(−iqt), where p and q count
+// the two kinds of crossings. Their phases turn strictly monotonically.
+// The smaller modulus at each equal-angle event encodes the braid letter.
+// We use the three words aababa (6₂), abbaab (6₃) and abbbaa (square).
+// The marked loop uses two real slices special to these cyclic shifts.
+function homogeneousBraid(word='aababa',L=.52,d=.42){
+  const n=word.length,pi=Math.PI,period=2*pi,h=n/2,signs=[...word].map(x=>x==='a'?-1:1);
+  const cumulative=[0];
+  for(let i=0;i<n;i++)cumulative.push(cumulative[i]+signs[i]);
+  const k=-cumulative[n]*.5;
+  // Trig interpolant of the heights at the crossing events.
+  const cos=[],sin=[];
+  for(let j=0;j<=h;j++){
+    const scale=d*((j===0||j===h)?1:2)/n;
+    cos[j]=sin[j]=0;
+    for(let i=0;i<n;i++){
+      const a=period*(i+.5)*j/n;
+      cos[j]+=scale*signs[i]*Math.cos(a);
+      sin[j]+=scale*signs[i]*Math.sin(a);
+    }
+  }
+  function exact(t){
+    if(t<0)t+=period;
+    const j=Math.round(n*t/period),a=h*t-pi*j,u=Math.cos(a),v=Math.sin(a);
+    let z=cos[0],Z=0;
+    const c=Math.cos(t),s=Math.sin(t);
+    for(let m=1,x=c,y=s;m<=h;m++){
+      z+=x*cos[m]+y*sin[m]; Z+=m*(x*sin[m]-y*cos[m]);
+      const tmp=x*c-y*s;y=x*s+y*c;x=tmp;
+    }
+    const r=u*u+z*z*v*v,beta=2/3*(k*t+pi*cumulative[j]+Math.atan2(z*v,u));
+    const R=3*L*L*Math.cbrt(r),X=R*Math.cos(beta),Y=R*Math.sin(beta);
+    const dr=2/3*v*(h*u*(z*z-1)+z*Z*v)/r,db=2/3*(k+(h*z+u*v*Z)/r);
+    const p=(j%2?-1:1)*2*L*L*L,C=p*Math.cos(k*t),S=p*Math.sin(k*t);
+    const b=C*z*u-S*v,e=S*z*u+C*v,du=Z*u-h*z*v;
+    return [X,Y,b,e,X*dr-Y*db,X*db+Y*dr,C*du-S*h*u-k*e,S*du+C*h*u+k*b];
+  }
+  // Periodic cubic Hermite table for the coefficients and their angular
+  // derivatives. The table excludes the radial factor |w|⁶ of the field.
+  const chunks=1536,step=period/chunks,factor=1/step;
+  const table=new Float64Array(8*(chunks+1));
+  for(let i=0;i<chunks;i++)table.set(exact(i*step),8*i);
+  table.set(table.subarray(0,8),8*chunks);
+  const out=new Float64Array(8);
+  function coefficients(t){
+    if(t<0)t+=period;
+    const x=t*factor,l=Math.min(chunks-1,x|0),i=8*l,f=x-l,h=1-f,b=f*f*(3-2*f);
+    const c=step*f*h*h,d=-step*f*f*h,e=6*f*h*factor,g=h*(1-3*f),j=f*(3*f-2);
+    for(let n=0;n<4;n++){
+      const m=i+n,r=table[m],s=table[m+8]-r;
+      out[n]=r+b*s+c*table[m+4]+d*table[m+12];
+      out[n+4]=e*s+g*table[m+4]+j*table[m+12];
+    }
+    return out;
+  }
+  function deriv(x,y,u,v){
+    const r=u*u+v*v,w=r*r,g=coefficients(Math.atan2(v,u));
+    const A=g[0],B=g[1],C=g[2],D=g[3],H=g[4],I=g[5],J=g[6],K=g[7];
+    const a=3*(x*x-y*y)-A*w,b=6*x*y-B*w;
+    const U=A*x-B*y,V=A*y+B*x;
+    const M=r*(4*U+6*r*C),N=r*(4*V+6*r*D);
+    const P=r*(H*x-I*y+J*r),Q=r*(H*y+I*x+K*r);
+    return [x*(x*x-3*y*y)-w*(U+r*C),y*(3*x*x-y*y)-w*(V+r*D),
+      a,-b,-u*M+v*P,-v*M-u*P,b,a,-u*N+v*Q,-v*N-u*Q];
+  }
+  function field(p){
+    const x=p[0],y=p[1],u=p[2],v=p[3],g=coefficients(Math.atan2(v,u));
+    const r=u*u+v*v,w=r*r;
+    return [x*(x*x-3*y*y)-w*(g[0]*x-g[1]*y+r*g[2]),y*(3*x*x-y*y)-w*(g[0]*y+g[1]*x+r*g[3])];
+  }
+  // Continue the three roots of the cubic one sample at a time.
+  const count=384,boundaries=[],visited=new Set(),roots=[];
+  let [A,B,C,D]=coefficients(0);
+  for(let i=0;i<3;i++){
+    const a=(Math.acos(Math.max(-1,Math.min(1,C/(2*L**3))))+2*pi*i)/3;
+    roots.push([2*L*Math.cos(a),0]);
+  }
+  for(let i=0;i<3;i++){
+    if(visited.has(i))continue;
+    const line=[];boundaries.push(line);
+    let [x,y]=roots[i],l=i;
+    while(!visited.has(l)){
+      visited.add(l);
+      for(let j=0;j<count;j++){
+        const t=period*j/count,[A,B,C,D]=coefficients(t);
+        for(let h=0;h<5;h++){
+          const a=x*(x*x-3*y*y)-A*x+B*y-C,b=y*(3*x*x-y*y)-A*y-B*x-D;
+          const c=3*(x*x-y*y)-A,s=6*x*y-B,r=c*c+s*s;
+          x-=(a*c+b*s)/r;y-=(b*c-a*s)/r;
+        }
+        const q=2/(1+Math.sqrt(1+4*(x*x+y*y))),w=Math.sqrt(q);
+        line.push([q*x,q*y,w*Math.cos(t),w*Math.sin(t)]);
+      }
+      const distance=roots.map(([X])=>Math.abs(X-x));l=distance.indexOf(Math.min(...distance));
+    }
+  }
+  // In each selected slice, Im G = 0 on 3(Re u)²−(Im u)²=3,
+  // Re u > 0. Lift one copy in each slice and join them at w=0.
+  function cycle(t){
+    const c=Math.cos(t),s=Math.sin(t),a=L*Math.sqrt(s*s/3+c**4),b=L*s;
+    const r=2/(c*c+Math.sqrt(c**4+4*(a*a+b*b))),w=Math.abs(c)*Math.sqrt(r);
+    const h=c>0?0:Math.PI*2*(k===0?2:3)/n;
+    return [a*r,b*r,w*Math.cos(h),w*Math.sin(h)];
+  }
+  return {field,deriv,boundaries,cycle,coefficients};
+}
+
+// Phase mesher for general three-strand braid fields.
+const braidEngine = (n,recipe)=>{
+  const TAU=2*Math.PI,N=n+1,unit=p=>{
+    const d=1/Math.sqrt(p[0]*p[0]+p[1]*p[1]+p[2]*p[2]+p[3]*p[3]);
+    return [p[0]*d,p[1]*d,p[2]*d,p[3]*d];
+  };
+  const {field,deriv,boundaries,cycle}=recipe;
+  // Freudenthal triangulation of all eight cubic facets of a four-cube.
+  // Shared lattice indices and increasing coordinate directions give
+  // identical diagonals on common faces. Rotate the sampling mesh slightly
+  // to avoid aligning entire edges with axes of the phase map.
+  const strides=[1,N,N*N,N*N*N],cap=N**4;
+  const samples=new Array(cap),A=new Float64Array(cap),B=new Float64Array(cap),arg=new Float64Array(cap);
+  const twist=[[0,1,.153],[2,3,.253],[0,2,.271],[1,3,.1],[0,3,-.153],[1,2,-.179]];
+  for(let id=0;id<cap;id++){
+    let f=id,cube=false;const p=[0,0,0,0];
+    for(let i=0;i<4;i++){
+      const j=f%N;f=(f-j)/N;
+      if(j===0||j===n)cube=true;
+      p[i]=j-n*.5;
+    }
+    if(!cube)continue;
+    for(const [a,b,t] of twist){
+      const x=p[a],y=p[b],c=Math.cos(t),s=Math.sin(t);
+      p[a]=x*c-y*s;p[b]=x*s+y*c;
+    }
+    const v=samples[id]=unit(p),z=field(v);
+    A[id]=z[0];B[id]=z[1];arg[id]=(Math.atan2(z[1],z[0])/TAU+1)%1;
+  }
+  // A tetrahedron can contribute only when the phase ray hits the convex
+  // hull of the four sampled complex values. Use angular bins to cull it.
+  const bins=96,sets=Array.from({length:bins},()=>[]);
+  const tetrahedra=new Uint32Array(8*6*4*n*n*n);
+  let numIndices=0;
+  function add(a,b,c,d){
+    const p=arg[a];
+    let x=arg[b]-p,y=arg[c]-p,z=arg[d]-p;
+    x-=Math.round(x);y-=Math.round(y);z-=Math.round(z);
+    const lo=Math.min(x,y,z,0),hi=Math.max(x,y,z,0);
+    const j0=hi-lo>=.5?0:Math.floor((p+lo)*bins);
+    const j1=hi-lo>=.5?bins-1:Math.floor((p+hi)*bins);
+    tetrahedra[numIndices]=a;tetrahedra[numIndices+1]=b;tetrahedra[numIndices+2]=c;tetrahedra[numIndices+3]=d;
+    for(let j=j0;j<=j1;j++)sets[(j+bins)%bins].push(numIndices);
+    numIndices+=4;
+  }
+  for(let axis=0;axis<4;axis++)for(let side=0;side<=1;side++){
+    const [x,y,z]=strides.filter((_,i)=>i!==axis);
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++){
+      const a=side*strides[axis]*n+i*x+j*y+k*z,d=a+x+y+z;
+      const lo=(axis+side)%2===0?a:d,hi=lo===a?d:a;
+      // The alternating combinatorial orientations are adjusted so that
+      // A,B,C,D is consistently oriented along the entire cubical shell.
+      add(lo,a+x,a+x+y,hi); add(lo,a+x+z,a+x,hi);
+      add(lo,a+y,a+y+z,hi); add(lo,a+x+y,a+y,hi);
+      add(lo,a+z,a+x+z,hi); add(lo,a+y+z,a+z,hi);
+    }
+  }
+  // Cases indexed by the 4-bit mask of the signs at the corners.
+  const cases=[[],[0,1,0,2,0,3],[1,0,1,3,1,2],[0,2,0,3,1,3,1,2],
+    [2,0,2,1,2,3],[0,3,0,1,2,1,2,3],[1,0,1,3,2,3,2,0],[3,0,3,1,3,2]];
+  for(let i=8;i<16;i++)cases[i]=cases[15-i].slice().reverse();
+  // Project cut points to the exact smooth sheet. Also correct the radial
+  // component near F=0 to avoid sliding interface points off the knot.
+  function project(p,c,s,target){
+    let x=p[0],y=p[1],u=p[2],v=p[3],W=target<.06?.5+.5*Math.cos(target*Math.PI/.06):0;
+    for(let i=0;i<6;i++){
+      const g=deriv(x,y,u,v),q=c*g[1]-s*g[0],r=c*g[0]+s*g[1]-target;
+      if(Math.abs(q)<1e-10 && (!W||Math.abs(r)<1e-10))break;
+      let ax=c*g[6]-s*g[2],ay=c*g[7]-s*g[3],au=c*g[8]-s*g[4],av=c*g[9]-s*g[5];
+      const da=x*ax+y*ay+u*au+v*av;
+      ax-=x*da;ay-=y*da;au-=u*da;av-=v*da;
+      const aa=ax*ax+ay*ay+au*au+av*av;
+      let d=q/aa;
+      if(W){
+        let bx=s*g[6]+c*g[2],by=s*g[7]+c*g[3],bu=s*g[8]+c*g[4],bv=s*g[9]+c*g[5];
+        const db=x*bx+y*by+u*bu+v*bv;
+        bx-=x*db;by-=y*db;bu-=u*db;bv-=v*db;
+        const ab=bx*ax+by*ay+bu*au+bv*av,bb=bx*bx+by*by+bu*bu+bv*bv;
+        const det=aa*bb-ab*ab;
+        if(det>1e-7*aa){
+          const e=W*(aa*r-ab*q)/det;
+          d-=ab*e/aa;
+          x-=e*bx;y-=e*by;u-=e*bu;v-=e*bv;
+        }
+      }
+      x-=d*ax;y-=d*ay;u-=d*au;v-=d*av;
+      const k=1/Math.sqrt(x*x+y*y+u*u+v*v);
+      x*=k;y*=k;u*=k;v*=k;
+    }
+    p[0]=x;p[1]=y;p[2]=u;p[3]=v;
+    return p;
+  }
+  // An edge goes from a lattice point in one of 15 possible directions.
+  // Direct lookup avoids per-frame Map allocations for the dense cut mesh.
+  const dirs=new Uint8Array(cap);
+  for(let i=1;i<16;i++){
+    let j=0;for(let t=0;t<4;t++)if(i&(1<<t))j+=strides[t];
+    dirs[j]=i;
+  }
+  const lookup=new Uint32Array(16*cap);
+  const hits=[],edges=[];
+  function page(theta){
+    const bin=sets[Math.floor((theta/TAU%1+1)%1*bins)],c=Math.cos(theta),s=Math.sin(theta);
+    const points=[],faces=[],poly=[],ring=[],cuts=new Map();let total=0;
+    function cut(a,b){
+      const key=16*Math.min(a,b)+dirs[Math.abs(a-b)];
+      let id=lookup[key]-1;
+      if(id<0){
+        const p=samples[a],q=samples[b],h=c*B[a]-s*A[a],k=c*B[b]-s*A[b];
+        const f=h/(h-k),g=1-f;
+        id=total++; lookup[key]=id+1;hits[id]=key;
+        let e=edges[id];if(!e)e=edges[id]=[0.,0.,0.,0.,0.,0.];
+        e[0]=g*p[0]+f*q[0];e[1]=g*p[1]+f*q[1];e[2]=g*p[2]+f*q[2];e[3]=g*p[3]+f*q[3];
+        e[4]=c*(g*A[a]+f*A[b])+s*(g*B[a]+f*B[b]);e[5]=-1;
+      }
+      return id;
+    }
+    function boundary(i,j){
+      const key=i<j?i*1000000+j:j*1000000+i;
+      let id=cuts.get(key);
+      if(id===undefined){
+        const a=edges[i],b=edges[j],t=a[4]/(a[4]-b[4]),r=1-t;
+        id=points.length;cuts.set(key,id);
+        points.push(project(unit([a[0]*r+b[0]*t,a[1]*r+b[1]*t,a[2]*r+b[2]*t,a[3]*r+b[3]*t]),c,s,0));
+      }
+      return id;
+    }
+    const ids=tetrahedra;
+    for(let l=0;l<bin.length;l++){
+      const h=bin[l];
+      let mask=0;
+      for(let j=0;j<4;j++){const i=ids[h+j];if(B[i]*c>A[i]*s)mask|=1<<j}
+      if(!mask||mask===15)continue;
+      const m=cases[mask];ring.length=0;poly.length=0;
+      for(let j=0;j<m.length;j+=2)ring.push(cut(ids[h+m[j]],ids[h+m[j+1]]));
+      let i=ring[ring.length-1];
+      for(const j of ring){
+        const a=edges[i],b=edges[j];
+        if((a[4]<0)!==(b[4]<0))poly.push(boundary(i,j));
+        if(b[4]>=0){
+          if(b[5]===-1){
+            b[5]=points.length;
+            points.push(project(unit(b),c,s,b[4]));
+          }
+          poly.push(b[5]);
+        }
+        i=j;
+      }
+      for(let j=2;j<poly.length;j++)faces.push([poly[0],poly[j-1],poly[j]]);
+    }
+    for(let i=0;i<total;i++)lookup[hits[i]]=0;
+    return {points,faces};
+  }
+  return {page,boundaries,field,cycle,deriv};
+};
+
+// Three-strand weaving knot W(3,m) in the chart (z/(L*g),arg w).
+// g=s for the original figure-eight and g=s*exp(b-b/s) otherwise,
+// s=|w|². The flat factor guarantees smoothness on w=0 for any m.
+const weavingEngine = (n=16,L=1.08,m=2)=>{
+  if(!Number.isInteger(m)||m<2||m%3===0)throw new Error('Expected m≥2 coprime to 3');
+  const TAU=2*Math.PI,K=L*L,J=K*L,beta=m===2?0:.012,unit=p=>{
+    const d=1/Math.sqrt(p[0]*p[0]+p[1]*p[1]+p[2]*p[2]+p[3]*p[3]);
+    return [p[0]*d,p[1]*d,p[2]*d,p[3]*d];
+  };
+  function scale(s){return beta===0?s:s>0?s*Math.exp(beta-beta/s):0}
+  // F=z³−(a+ib)z−(C+iD).
+  function field([x,y,u,v]){
+    const s=u*u+v*v,h=m*Math.atan2(v,u),S=Math.sin(h),Q=Math.cos(h);
+    const g=scale(s),p=K*g*g,q=J*g*g*g;
+    const a=9/16*p,b=.75*p*S;
+    return [x*(x*x-3*y*y)-a*x+b*y-7/16*q*Q,y*(3*x*x-y*y)-a*y-b*x-1/16*q*S*Q];
+  }
+  // Returns [Re F, Im F, ∇Re F, ∇Im F]. Gradients in ambient R⁴.
+  function deriv(x,y,u,v){
+    const s=u*u+v*v,h=m*Math.atan2(v,u),S=Math.sin(h),Q=Math.cos(h);
+    const g=scale(s),p=K*g*g,q=J*g*g*g,inv=s>1e-40?1/s:0;
+    const a=9/16*p,b=.75*p*S,C=7/16*q*Q,D=1/16*q*S*Q;
+    const A=x*(x*x-3*y*y)-a*x+b*y-C,B=y*(3*x*x-y*y)-a*y-b*x-D;
+    const dx=3*(x*x-y*y)-a,dy=6*x*y-b,dg=2*inv*(1+beta*inv);
+    const R=dg*(-2*a*x+2*b*y-3*C),I=dg*(-2*a*y-2*b*x-3*D);
+    const U=m*inv*(.75*p*Q*y+7/16*q*S),V=m*inv*(-.75*p*Q*x-1/16*q*(Q*Q-S*S));
+    return [A,B,dx,-dy,u*R-v*U,v*R+u*U,dy,dx,u*I-v*V,v*I+u*V];
+  }
+  // Convert the unscaled angular chart (z0,w0) to S³, preserving the
+  // ratios z/g and arg(w). Solve |z|²+|w|²=1 by monotonicity.
+  function place(x,y,u,v){
+    const r0=u*u+v*v,abs=Math.hypot(x,y);
+    if(r0<1e-22)return [x/abs,y/abs,0,0];
+    const a=abs/r0;let lo=0,hi=1;
+    for(let i=0;i<48;i++){
+      const s=(lo+hi)*.5;
+      if(s+(a*scale(s))**2>1)hi=s;else lo=s;
+    }
+    const r=Math.sqrt(hi/r0),k=abs===0?0:Math.sqrt(1-hi)/abs;
+    return [x*k,y*k,r*u,r*v];
+  }
+  function knot(t){
+    const h=m*t/3;
+    return place(L*Math.cos(h),.5*L*Math.sin(2*h),Math.cos(t),Math.sin(t));
+  }
+  // Two arcs in the initial page, arg(F)=π. On each, sin(m arg w)=0
+  // and cos(m arg w)=1. They close at w=0 through the common endpoints.
+  function cycle(t){
+    const s=Math.sin(t),c=Math.cos(t);
+    if(m===2){
+      const a=L*Math.sqrt((s*s+9/16*c**4)/3),b=L*s;
+      const k=2/(c*c+Math.sqrt(c**4+4*(a*a+b*b)));
+      return [k*a,k*b,c*Math.sqrt(k),0];
+    }
+    const h=c<0?TAU/m:0,y=Math.sqrt(.75)*s;
+    let lo=0,hi=c*c;
+    for(let i=0;i<48;i++){
+      const r=(lo+hi)*.5;
+      if(r+3*K*scale(r)**2/16>c*c)hi=r;else lo=r;
+    }
+    const x=Math.sqrt(y*y/3+3*K*scale(hi)**2/16),w=Math.sqrt(hi);
+    return [x,y,w*Math.cos(h),w*Math.sin(h)];
+  }
+  const count=360*m+240;
+  const boundaries=[Array.from({length:count},(_,i)=>knot(3*TAU*i/count))];
+  // Regard S³ as the join of the z and w circles. Mesh a single sector
+  // of arg(w) and rotate its copies to preserve the m-fold symmetry.
+  const Z=Math.round(n*2.7),T=n,H=Math.round(n*.78),stride=Z*(T+1),cap=(H+1)*stride;
+  const samples=new Array(cap),A=new Float64Array(cap),B=new Float64Array(cap),arg=new Float64Array(cap);
+  const index=(k,i,j)=>k*stride+(k>0?j*Z:0)+(k<H?i%Z:0);
+  for(let k=0;k<=H;k++)for(let i=0;i<(k===H?1:Z);i++)for(let j=0;j<=(k===0?0:T);j++){
+    const id=index(k,i,j),psi=Math.PI*.5*k/H,lambda=TAU*(i+.2199)/Z,t=TAU*(j+.3021)/(T*m);
+    const z=k===H?0:Math.cos(psi),w=Math.sin(psi);
+    const p=samples[id]=[z*Math.cos(lambda),z*Math.sin(lambda),w*Math.cos(t),w*Math.sin(t)];
+    if(j===T){
+      const o=index(k,i,0);A[id]=A[o];B[id]=B[o];
+    }else{
+      const f=field(p);A[id]=f[0];B[id]=f[1];
+    }
+    arg[id]=(Math.atan2(B[id],A[id])/TAU+1)%1;
+  }
+  const bins=96,sets=Array.from({length:bins},()=>[]);
+  const tetrahedra=new Uint32Array(24*H*Z*T);
+  let numIndices=0;
+  function add(a,b,c,d){
+    if(a===b||a===c||a===d||b===c||b===d||c===d)return;
+    const p=arg[a];
+    let x=arg[b]-p,y=arg[c]-p,z=arg[d]-p;
+    x-=Math.round(x);y-=Math.round(y);z-=Math.round(z);
+    const lo=Math.min(x,y,z,0),hi=Math.max(x,y,z,0);
+    const j0=hi-lo>=.5?0:Math.floor((p+lo)*bins);
+    const j1=hi-lo>=.5?bins-1:Math.floor((p+hi)*bins);
+    tetrahedra[numIndices]=a;tetrahedra[numIndices+1]=b;tetrahedra[numIndices+2]=c;tetrahedra[numIndices+3]=d;
+    for(let j=j0;j<=j1;j++)sets[(j+bins)%bins].push(numIndices);
+    numIndices+=4;
+  }
+  for(let k=0;k<H;k++)for(let i=0;i<Z;i++)for(let j=0;j<T;j++){
+    const a=index(k,i,j),l=index(k+1,i,j),r=index(k,i+1,j),v=index(k,i,j+1);
+    const lr=index(k+1,i+1,j),lv=index(k+1,i,j+1),rv=index(k,i+1,j+1),d=index(k+1,i+1,j+1);
+    add(a,l,lr,d);add(a,lv,l,d);add(a,r,rv,d);add(a,lr,r,d);add(a,v,lv,d);add(a,rv,v,d);
+  }
+  // Cases indexed by the 4-bit mask of the signs at the corners.
+  const cases=[[],[0,1,0,2,0,3],[1,0,1,3,1,2],[0,2,0,3,1,3,1,2],
+    [2,0,2,1,2,3],[0,3,0,1,2,1,2,3],[1,0,1,3,2,3,2,0],[3,0,3,1,3,2]];
+  for(let i=8;i<16;i++)cases[i]=cases[15-i].slice().reverse();
+  // Project cut points to the exact smooth sheet. Also correct the radial
+  // component near F=0 to avoid sliding interface points off the knot.
+  function project(p,c,s,target){
+    let x=p[0],y=p[1],u=p[2],v=p[3],W=target<.06?.5+.5*Math.cos(target*Math.PI/.06):0;
+    for(let i=0;i<3;i++){
+      const g=deriv(x,y,u,v),q=c*g[1]-s*g[0],r=c*g[0]+s*g[1]-target;
+      if(Math.abs(q)<1e-10 && (!W||Math.abs(r)<1e-10))break;
+      let ax=c*g[6]-s*g[2],ay=c*g[7]-s*g[3],au=c*g[8]-s*g[4],av=c*g[9]-s*g[5];
+      const da=x*ax+y*ay+u*au+v*av;
+      ax-=x*da;ay-=y*da;au-=u*da;av-=v*da;
+      const aa=ax*ax+ay*ay+au*au+av*av;
+      let d=q/aa;
+      if(W){
+        let bx=s*g[6]+c*g[2],by=s*g[7]+c*g[3],bu=s*g[8]+c*g[4],bv=s*g[9]+c*g[5];
+        const db=x*bx+y*by+u*bu+v*bv;
+        bx-=x*db;by-=y*db;bu-=u*db;bv-=v*db;
+        const ab=bx*ax+by*ay+bu*au+bv*av,bb=bx*bx+by*by+bu*bu+bv*bv;
+        const det=aa*bb-ab*ab;
+        if(det>1e-7*aa){
+          const e=W*(aa*r-ab*q)/det;
+          d-=ab*e/aa;
+          x-=e*bx;y-=e*by;u-=e*bu;v-=e*bv;
+        }
+      }
+      x-=d*ax;y-=d*ay;u-=d*au;v-=d*av;
+      const k=1/Math.sqrt(x*x+y*y+u*u+v*v);
+      x*=k;y*=k;u*=k;v*=k;
+    }
+    p[0]=x;p[1]=y;p[2]=u;p[3]=v;
+    return p;
+  }
+  // Paired seam vertices are identified by their underlying cut edges
+  // (cut triangles on the knot), so no floating-point welding is needed.
+  const sides=new Uint8Array(cap);
+  for(let i=0;i<Z;i++)sides[i]=3;
+  for(let k=1;k<=H;k++)for(let i=0;i<Z;i++){
+    sides[index(k,i,0)]=1;sides[index(k,i,T)]=2;
+  }
+  const lookup=new Map(),edges=[];
+  const idKey=v=>Math.floor(v/stride)*Z+v%Z;
+  function page(theta){
+    const bin=sets[Math.floor((theta/TAU%1+1)%1*bins)],c=Math.cos(theta),s=Math.sin(theta);
+    const points=[],faces=[],poly=[],ring=[],cuts=new Map();let total=0;
+    const axis=[],left=new Map(),right=new Map();
+    function seam(id,a,b,c,d){
+      const mask=sides[a]&sides[b]&sides[c]&sides[d];
+      if(!mask)return;
+      if(mask===3){axis.push(id);return}
+      const key=[...new Set([a,b,c,d].map(idKey))].sort((a,b)=>a-b).join(',');
+      (mask===1?left:right).set(key,id);
+    }
+    function cut(a,b){
+      const key=a<b?a*cap+b:b*cap+a;
+      let id=lookup.get(key);
+      if(id===undefined){
+        const p=samples[a],q=samples[b],h=c*B[a]-s*A[a],k=c*B[b]-s*A[b];
+        const f=h/(h-k),g=1-f;
+        id=total++;lookup.set(key,id);
+        let e=edges[id];if(!e)e=edges[id]=[0.,0.,0.,0.,0.,0.,0.,0.];
+        e[0]=g*p[0]+f*q[0];e[1]=g*p[1]+f*q[1];e[2]=g*p[2]+f*q[2];e[3]=g*p[3]+f*q[3];
+        e[4]=c*(g*A[a]+f*A[b])+s*(g*B[a]+f*B[b]);e[5]=-1;
+        e[6]=a;e[7]=b;
+      }
+      return id;
+    }
+    function boundary(i,j){
+      const key=i<j?i*1000000+j:j*1000000+i;
+      let id=cuts.get(key);
+      if(id===undefined){
+        const a=edges[i],b=edges[j],t=a[4]/(a[4]-b[4]),r=1-t;
+        id=points.length;cuts.set(key,id);seam(id,a[6],a[7],b[6],b[7]);
+        points.push(project(unit([a[0]*r+b[0]*t,a[1]*r+b[1]*t,a[2]*r+b[2]*t,a[3]*r+b[3]*t]),c,s,0));
+      }
+      return id;
+    }
+    const ids=tetrahedra;
+    for(let l=0;l<bin.length;l++){
+      const h=bin[l];
+      let mask=0;
+      for(let j=0;j<4;j++){const i=ids[h+j];if(B[i]*c>A[i]*s)mask|=1<<j}
+      if(!mask||mask===15)continue;
+      const m=cases[mask];ring.length=0;poly.length=0;
+      for(let j=0;j<m.length;j+=2)ring.push(cut(ids[h+m[j]],ids[h+m[j+1]]));
+      let i=ring[ring.length-1];
+      for(const j of ring){
+        const a=edges[i],b=edges[j];
+        if((a[4]<0)!==(b[4]<0))poly.push(boundary(i,j));
+        if(b[4]>=0){
+          if(b[5]===-1){
+            b[5]=points.length;seam(b[5],b[6],b[7],b[6],b[7]);
+            points.push(project(unit(b),c,s,b[4]));
+          }
+          poly.push(b[5]);
+        }
+        i=j;
+      }
+      if(poly.length===4){
+        const p=points[poly[0]],q=points[poly[1]],r=points[poly[2]],t=points[poly[3]];
+        let x=0,y=0;
+        for(let l=0;l<4;l++){x+=(p[l]-r[l])**2;y+=(q[l]-t[l])**2}
+        if(y<x)poly.push(poly.shift());
+      }
+      for(let j=2;j<poly.length;j++)faces.push([poly[0],poly[j-1],poly[j]]);
+    }
+    lookup.clear();
+    const vertices=[],triangles=[],N=points.length;
+    const indices=new Int32Array(m*N).fill(-1);
+    for(let i=0;i<m;i++){
+      const offset=N*i,sin=Math.sin(TAU*i/m),cos=Math.cos(TAU*i/m);
+      if(i)for(const id of axis)indices[offset+id]=indices[id];
+      for(const id of right.values())indices[offset+id]=-2;
+      for(let j=0;j<N;j++)if(indices[offset+j]===-1){
+        const [x,y,u,v]=points[j];
+        indices[offset+j]=vertices.length;
+        vertices.push([x,y,cos*u-sin*v,sin*u+cos*v]);
+      }
+    }
+    for(let i=0;i<m;i++){
+      const offset=N*i,next=N*((i+1)%m);
+      for(const [key,id] of right)indices[offset+id]=indices[next+left.get(key)];
+      for(const [a,b,c] of faces)triangles.push([indices[offset+a],indices[offset+b],indices[offset+c]]);
+    }
+    return {points:vertices,faces:triangles};
+  }
+  return {page,boundaries,field,cycle,deriv};
+};
+
+// A non-separating curve in the initial figure-eight page, arg(F)=π.
+// For w real, u=z/(L|w|²) satisfies 3(Re u)²−(Im u)²=9/16, Re u>0.
+// Re(u³−9u/16−7/16)<0, Im=0. The limits at w=0 agree on both sides.
+function eightCycle(t,L=1.08){
+  const s=Math.sin(t),c=Math.cos(t),a=L*Math.sqrt((s*s+9/16*c**4)/3),b=L*s;
+  const k=2/(c*c+Math.sqrt(c**4+4*(a*a+b*b)));
+  return [k*a,k*b,c*Math.sqrt(k),0];
+}
+// The round-metric lift by itself can make very long
+// backtracking folds. After each short RK4 advance we straighten the
+// representative *within* its page, preserving the homology class. The
+// bead marks sample zero of this smoothed curve. It is not a passive tracer.
+function loopPaths(engine,isEight=false,L=1.08){
+  const samples=isEight?80:120,spacing=isEight?.051:.023,amount=isEight?10:3;
+  const TAU=2*Math.PI,K=L*L,J=K*L,step=TAU/samples;
+  const s2=spacing*spacing;
+  const cache=[];
+  const dist2=(a,b)=>{
+    const x=a[0]-b[0],y=a[1]-b[1],u=a[2]-b[2],v=a[3]-b[3];
+    return x*x+y*y+u*u+v*v;
+  };
+  // Equivalent to the m=2 lemniscate field, expanded in Cartesian
+  // coordinates for the many short evaluations inside the integrator.
+  function fastVelocity(p,d,c=0,s=0){
+    const x=p[0],y=p[1],u=p[2],v=p[3];
+    const r=u*u+v*v,U=u*u-v*v,V=2*u*v;
+    const a=K*(9/16)*r*r,b=K*.75*r*V;
+    const A=x*(x*x-3*y*y)-a*x+b*y-J*(7/16)*r*r*U;
+    const B=y*(3*x*x-y*y)-a*y-b*x-J*(1/16)*r*U*V;
+    const dx=3*(x*x-y*y)-a,dy=6*x*y-b;
+    const au=K*2.25*r*u,av=K*2.25*r*v;
+    const bu=K*1.5*(V*u+r*v),bv=K*1.5*(V*v+r*u);
+    let g=A*dy-B*dx,h=A*dx+B*dy,
+      j=A*(-au*y-bu*x-J/8*(u*U*V+r*u*V+r*U*v))-B*(-au*x+bu*y-J*(7/8)*r*u*(2*U+r)),
+      k=A*(-av*y-bv*x-J/8*(v*U*V-r*v*V+r*U*u))-B*(-av*x+bv*y-J*(7/8)*r*v*(2*U-r));
+    const dot=g*x+h*y+j*u+k*v;
+    g-=x*dot;h-=y*dot;j-=u*dot;k-=v*dot;
+    const f=(A*A+B*B)/(g*g+h*h+j*j+k*k);
+    d[0]=f*g;d[1]=f*h;d[2]=f*j;d[3]=f*k;
+    return (c||s)?(s*A-c*B)/(c*A+s*B):0;
+  }
+  // The other braid fields supply ambient derivatives. Project their
+  // angular gradient into the tangent plane of S³, then normalise speed.
+  function generic(p,d,c=0,s=0){
+    const g=engine.deriv(p[0],p[1],p[2],p[3]),A=g[0],B=g[1],f=A*A+B*B;
+    let h=0,l=0;
+    for(let i=0;i<4;i++){d[i]=A*g[6+i]-B*g[2+i];h+=p[i]*d[i]}
+    for(let i=0;i<4;i++){d[i]-=p[i]*h;l+=d[i]*d[i]}
+    for(let i=0;i<4;i++)d[i]*=f/l;
+    return (c||s)?(s*A-c*B)/(c*A+s*B):0;
+  }
+  const velocity=isEight?fastVelocity:generic;
+  const k1=[0.,0.,0.,0.],k2=k1.slice(),k3=k1.slice(),k4=k1.slice(),tmp=k1.slice();
+  function normalize(p){
+    const u=1/Math.sqrt(p[0]*p[0]+p[1]*p[1]+p[2]*p[2]+p[3]*p[3]);
+    p[0]*=u;p[1]*=u;p[2]*=u;p[3]*=u;return p;
+  }
+  function stage(p,k,h,out){
+    for(let i=0;i<4;i++)tmp[i]=p[i]+h*k[i];
+    velocity(normalize(tmp),out);
+  }
+  function advance(p,h){
+    const n=Math.ceil(Math.abs(h)/.04);h/=n;
+    let q=[p[0],p[1],p[2],p[3]];
+    for(let l=0;l<n;l++){
+      velocity(q,k1);stage(q,k1,h*.5,k2);stage(q,k2,h*.5,k3);stage(q,k3,h,k4);
+      for(let i=0;i<4;i++)q[i]+=h/6*(k1[i]+2*(k2[i]+k3[i])+k4[i]);
+      normalize(q);
+    }return q;
+  }
+  // One Newton update along the normalized phase gradient pulls a
+  // nearby point back to the desired page on the unit three-sphere.
+  function correct(p,c,s){
+    const delta=velocity(normalize(p),k1,c,s);
+    for(let i=0;i<4;i++)p[i]+=delta*k1[i];
+    return normalize(p);
+  }
+  function resample(line,theta,weight){
+    const n=line.length,out=[line[0]],c=-Math.cos(theta),s=-Math.sin(theta);
+    for(let i=0;i<n;i++){
+      const p=line[i],q=line[(i+1)%n],len=dist2(p,q);
+      if(len>s2){
+        const prev=line[(i+n-1)%n],next=line[(i+2)%n],l=Math.sqrt(dist2(prev,p)/len),r=Math.sqrt(dist2(q,next)/len);
+        const mid=[0.,0.,0.,0.];
+        // Nonuniform cubic interpolation in chord length.
+        const wa=-.25/((l+r+1)*l*(l+1))*(.5+r),
+          wb=.5*(.5+l)*(.5+r)/(l*(1+r)),
+          wc=.5*(.5+l)*(.5+r)/((1+l)*r),
+          wd=-.25/((l+r+1)*r*(r+1))*(.5+l);
+        for(let j=0;j<4;j++)mid[j]=wa*prev[j]+wb*p[j]+wc*q[j]+wd*next[j];
+        out.push(correct(mid,c,s));
+      }
+      if(i+1<n){
+        if(len<s2*.08&&dist2(out[out.length-1],line[(i+2)%n])<s2*.72)continue;
+        out.push(q);
+      }
+    }
+    // Shorten bends by a few local weighted averages, projected back
+    // to the current page. Fractional steps use fractional smoothing.
+    const len=out.length,a=[0.,0.,0.,0.],last=a.slice(),m=a.slice();
+    for(let round=0;round<amount*weight;round++){
+      const w=.25*Math.min(1,amount*weight-round);
+      for(let j=0;j<4;j++){a[j]=out[0][j];last[j]=out[len-1][j]}
+      for(let i=0;i<len;i++){
+        const q=out[i],r=i+1===len?a:out[i+1];
+        for(let j=0;j<4;j++){
+          m[j]=q[j]+w*(last[j]+r[j]-2*q[j]);
+          last[j]=q[j];
+        }
+        correct(m,c,s);
+        for(let j=0;j<4;j++)q[j]=m[j];
+      }
+    }
+    return out;
+  }
+  function pack(line){
+    const out=new Float32Array(4*line.length);
+    for(let i=0;i<line.length;i++)for(let j=0;j<4;j++)out[i*4+j]=line[i][j];
+    return out;
+  }
+  function unpack(row){
+    const out=[];
+    for(let i=0;i<row.length;i+=4)out.push(normalize([row[i],row[i+1],row[i+2],row[i+3]]));
+    return out;
+  }
+  const seed=Array.from({length:220},(_,i)=>isEight?eightCycle(.39+TAU*i/220,L):engine.cycle(.39+TAU*i/220));
+  let last=seed;
+  cache.push(pack(last));
+  const maxTurns=isEight?5:3;
+  const index=theta=>Math.floor(theta/step+1e-8);
+  function prepare(theta,budget=6){
+    const end=performance.now()+budget,k=Math.min(maxTurns*samples,index(theta));
+    while(cache.length<=k){
+      const line=last.map(p=>advance(p,step));
+      last=resample(line,cache.length*step,1);
+      cache.push(pack(last));
+      if(performance.now()>=end)break;
+    }
+    return cache.length>k;
+  }
+  function lineAt(theta){
+    if(theta<1e-8)return seed;
+    theta=Math.min(theta,maxTurns*TAU);
+    const k=index(theta),diff=theta-k*step;
+    prepare(theta,Infinity);
+    const row=k===cache.length-1?last:unpack(cache[k]);
+    if(diff<1e-8)return row;
+    return resample(row.map(p=>advance(p,diff)),theta,diff/step);
+  }
+  // Optional budgeted preparation for scrubbing ahead or jumping to
+  // a later turn. All checkpoints are shared with normal playback.
+  lineAt.prepare=prepare;
+  return lineAt;
+}
+
+const TAU=2*Math.PI, PI=Math.PI, {sin,cos,sqrt,abs,hypot}=Math;
+const clamp=(x,l,h)=>Math.max(l,Math.min(x,h));
+const models=[
+  {id:'disc',title:'Unknot',genus:0,b:1,p:1,q:0,order:1,tilt:.68,yaw:.13,roll:0},
+  {id:'hopf',title:'Hopf link',genus:0,b:2,p:2,q:2,order:2,tilt:-.36,yaw:.53,roll:-.75},
+  {id:'trefoil',title:'Trefoil',genus:1,b:1,p:2,q:3,order:6,tilt:-.33,yaw:.16,roll:PI/6},
+  {id:'eight',repeats:2,limit:5,title:'Figure-eight',genus:1,b:1,p:3,q:0,order:null,tilt:.396,yaw:.05,roll:0},
+  {id:'five',title:'Cinquefoil',genus:2,b:1,p:2,q:5,order:10,tilt:-.15,yaw:.1,roll:-PI/10},
+  {id:'k62',title:'Knot 6₂',genus:2,word:'aababa',tilt:.402,yaw:.227,roll:0},
+  {id:'k63',title:'Knot 6₃',genus:2,word:'abbaab',tilt:.169,yaw:2.918,roll:0},
+  {id:'square',title:'Square knot',genus:2,word:'abbbaa',tilt:.639,yaw:.018,roll:0},
+  {id:'weave4',title:'Weaving (3, 4)',genus:3,repeats:4,tilt:.15,yaw:-.1,roll:-.28},
+  {id:'weave5',title:'Weaving (3, 5)',genus:4,repeats:5,tilt:-.17,yaw:.23,roll:.32},
+  {id:'weave7',title:'Weaving (3, 7)',genus:6,repeats:7,tilt:-.17,yaw:.23,roll:.32},
+  {id:'seven',title:'Septafoil',genus:3,p:2,q:7,order:14,tilt:-.14,yaw:.13,roll:PI/14},
+  {id:'t34',title:'Torus (3, 4)',genus:3,p:3,q:4,order:12,tilt:-.33,yaw:.24,roll:-.32},
+  {id:'t35',title:'Torus (3, 5)',genus:4,p:3,q:5,order:15,tilt:.24,yaw:.28,roll:.18}
+];
+for(const m of models){
+  m.b??=1;
+  m.numeric=!!(m.word||m.repeats);
+  m.limit??=m.numeric?3:Infinity;
+}
+function discPage(res){
+  const points=[[-1,0,0,0]],faces=[],edge=[];
+  const n=4*res;
+  for(let i=1;i<=res;i++){
+    const t=i*.5*PI/res;
+    for(let j=0;j<n;j++){
+      const a=j*TAU/n,k=points.length,l=k+(j===n-1?1-n:1);
+      points.push([-cos(t),0,sin(t)*cos(a),sin(t)*sin(a)]);
+      if(i===1)faces.push([0,k,l]);
+      else faces.push([k-n,k,l],[l,l-n,k-n]);
+      if(i===res)edge.push(k);
+    }
+  }
+  return {points,faces,boundaries:[edge]};
+}
+function rotate4([x,y,u,v],s,t){
+  return [x*cos(s)-y*sin(s),x*sin(s)+y*cos(s),u*cos(t)-v*sin(t),u*sin(t)+v*cos(t)];
+}
+function spin(data,P,a){return rotate4(P,a/data.p,data.q?a/data.q:0)}
+function power(x,y,q){
+  let a=1,b=0;
+  for(let i=0;i<q;i++){const c=x*a-y*b;b=y*a+x*b;a=c}
+  return [a,b];
+}
+function value(m,[x,y,u,v]){
+  if(m.numeric)return m.engine.field([x,y,u,v]);
+  if(!m.q)return [x,y];
+  const [a,b]=power(u,v,m.q);
+  const [c,d]=power(x,y,m.p);return [c+a,d+b];
+}
+function makeEngine(m,quick){
+  if(m.word){
+    m.recipe??=homogeneousBraid(m.word);
+    return braidEngine(quick?14:16,m.recipe);
+  }
+  return weavingEngine(quick?12:16,1.08,m.repeats);
+}
+function getModel(m){
+  if(m.knot)return m;
+  if(m.numeric){
+    m.engine=makeEngine(m,false);m.knot=m.engine.boundaries;
+  }else{
+    m.mesh=m.q?makeTorusPage(m.p,m.q,m.q>3?31:36):discPage(32);
+    if(m.q)m.mesh.points=m.mesh.points.map(v=>spin(m,v,PI));
+    m.knot=m.mesh.boundaries.map(r=>r.map(i=>m.mesh.points[i]));
+    m.mesh.level=m.mesh.points.map(v=>hypot(...value(m,v)));
+  }
+  return m;
+}
+function sheet(m,angle,quick=false){
+  if(m.numeric){
+    if(quick&&!m.fast)m.fast=makeEngine(m,true);
+    const mesh=(quick?m.fast:m.engine).page(angle+PI);
+    if(!mesh.level)mesh.level=mesh.points.map(v=>hypot(...m.engine.field(v)));
+    return mesh;
+  }
+  if(quick&&!m.fast){
+    m.fast=m.q?makeTorusPage(m.p,m.q,m.q>3?17:20):discPage(18);
+    if(m.q)m.fast.points=m.fast.points.map(v=>spin(m,v,PI));
+    m.fast.level=m.fast.points.map(v=>hypot(...value(m,v)));
+  }
+  const mesh=quick?m.fast:m.mesh;
+  return {points:mesh.points.map(v=>spin(m,v,angle)),faces:mesh.faces,level:mesh.level};
+}
+// A closed curve in the affine Milnor fibre Z^p+W^q=1, carried to S³ by
+// positive weighted dilation. W runs back and forth along a branch chord.
+function curvePoint(m,t){
+  if(m.id==='disc')return [-.8,0,.6*cos(t),.6*sin(t)];
+  const q=m.q,a=PI/q,h=cos(a),c=cos(t),b=sin(a)*(m.p===3?(3*c-c**3)*.5:c);
+  const x=h*cos(a)-b*sin(a),y=h*sin(a)+b*cos(a);
+  const [X,Y]=power(x,y,q),u=1-X,v=-Y,w2=x*x+y*y,z2=abs(sin(t))<1e-12?0:hypot(u,v);
+  let lo=0,hi=1;
+  for(let i=0;i<37;i++){
+    const k=(lo+hi)*.5;
+    if((k**q*z2)**(2/m.p)+k*k*w2>1)hi=k;else lo=k;
+  }
+  const r=z2**(1/m.p)*hi**(q/m.p),phi=(Math.atan2(v,u)+(sin(t)<0?TAU:0))/m.p;
+  return spin(m,[r*cos(phi),r*sin(phi),x*hi,y*hi],PI);
+}
+function transport(m,theta){
+  if(m.numeric){
+    m.paths??=loopPaths(m.engine,m.id==='eight');
+    const line=m.paths(theta);
+    return {line,dot:line[0]};
+  }
+  m.cycle??=Array.from({length:336},(_,i)=>spin(m,curvePoint(m,i*TAU/336),m.id==='trefoil'?TAU:0));
+  return {line:m.cycle.map(p=>spin(m,p,theta)),dot:spin(m,m.cycle[48],theta)};
+}
+// Center the initial view on the projected knot. Keep the camera fixed
+// as the angle changes, so the common boundary does not drift on screen.
+function frame(m){
+  if(m.frame)return m.frame;
+  const P=projector(0,0,{...m,k:1,panX:0,panY:0}),pts=m.knot.flat().map(P);
+  const x=pts.map(p=>p[0]),y=pts.map(p=>p[1]);
+  const l=Math.min(...x),r=Math.max(...x),b=Math.max(...y),t=Math.min(...y);
+  return m.frame={x:(l+r)/2,y:(b+t)/2,w:r-l,h:b-t};
+}
+
+// Orthographic camera after stereographic projection, smoothly compressing
+// large radii. One projection pole is omitted. The strand is always fixed.
+const pageColors=[[12,31,86],[14,157,191],[151,255,234]];
+const pageOpacity=0.90;
+function projector(W,H,cam){
+  const cc=cos(cam.roll),ss=sin(cam.roll),ca=cos(cam.yaw),sa=sin(cam.yaw),cb=cos(cam.tilt),sb=sin(cam.tilt);
+  const K=cam.k, mx=W/2+cam.panX,my=H/2+cam.panY;
+  return ([pole,z,x,y])=>{
+    const d=1-pole,s=K/sqrt(Math.max(1e-8,d*(d+(1+pole)/5.76)));
+    const u=(cc*x-ss*y)*s,v=(ss*x+cc*y)*s,j=z*s,l=ca*j-sa*u;
+    return [mx+ca*u+sa*j,my-cb*v+sb*l,cb*l+sb*v,clamp((.997-pole)/.12,0,1)];
+  };
+}
+function projectSheet(P,mesh,strokes){
+  const pts=mesh.points.map(P),normals=new Float32Array(pts.length*3);
+  for(const [a,b,c] of mesh.faces){
+    const p=pts[a],q=pts[b],r=pts[c];
+    if(!p||!q||!r||Math.min(p[3],q[3],r[3])<=0)continue;
+    const ax=q[0]-p[0],ay=q[1]-p[1],az=q[2]-p[2],bx=r[0]-p[0],by=r[1]-p[1],bz=r[2]-p[2];
+    let x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx;
+    for(const i of [3*a,3*b,3*c]){normals[i]+=x;normals[i+1]+=y;normals[i+2]+=z}
+  }
+  const [low,mid,high]=pageColors;
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i],j=i*3;
+    let x=normals[j],y=normals[j+1],z=normals[j+2];
+    const d=(z<0?-1:1)/Math.max(1e-9,sqrt(x*x+y*y+z*z));
+    x*=d;y*=d;z*=d;
+    const l=clamp(-.36*x-.74*y+.47*z,-1,1);
+    const band=clamp(.64+.88*l+.12*x,0,1.52);
+    const edge=(1-z)**3.6;
+    const gloss=Math.max(0,-.35*x-.46*y+.815*z)**28;
+    const shine=.78*edge+.54*gloss+.15*Math.max(0,.35*x+.81*y-.47*z);
+    const hi=clamp(band-1+shine,0,1),base=Math.max(0,1-band)*(1-hi);
+    for(let k=0;k<3;k++)p[4+k]=low[k]*base+mid[k]*(1-base-hi)+high[k]*hi;
+    p[7]=strokes?mesh.level[i]*10.5:0;
+    p[8]=.79+.17*edge+.04*gloss;
+  }
+  return {pts,mesh};
+}
+function raster(ctx,W,H){
+  const n=W*H,rgba=ctx.createImageData(W,H),buffer=rgba.data;
+  const depth=new Float32Array(n),back=new Float32Array(n),strand=new Float32Array(n);
+  const top=new Uint32Array(n),under=new Uint32Array(n),solid=new Uint32Array(n);
+  const marker=new Uint8Array(n);
+  const empty=-1e7;
+  function clear(){
+    depth.fill(empty);back.fill(empty);strand.fill(empty);marker.fill(0);
+  }
+  function page(geo,opacity,contours){
+    const {mesh,pts}=geo;
+    for(let j=0;j<mesh.faces.length;j++){
+      const f=mesh.faces[j],p=pts[f[0]],q=pts[f[1]],r=pts[f[2]];
+      if(Math.min(p[3],q[3],r[3])===0)continue;
+      const x=p[0],y=p[1],u=q[0],v=q[1],a=r[0],b=r[1];
+      const minx=Math.max(0,Math.ceil(Math.min(x,u,a))),maxx=Math.min(W-1,Math.floor(Math.max(x,u,a)));
+      const miny=Math.max(0,Math.ceil(Math.min(y,v,b))),maxy=Math.min(H-1,Math.floor(Math.max(y,v,b)));
+      if(maxx<minx||maxy<miny)continue;
+      const det=(u-x)*(b-y)-(a-x)*(v-y);
+      if(abs(det)<1e-6)continue;
+      const dx=(b-y)/det,dy=(x-a)/det,ex=(y-v)/det,ey=(u-x)/det;
+      const pu=q[7]-p[7],pv=r[7]-p[7],sx=dx*pu+ex*pv,sy=dy*pu+ey*pv;
+      const fw=sqrt(sx*sx+sy*sy),vis=contours?clamp((.65-fw)*2.6,0,1):0;
+      const line=Math.max(fw*1.25,.017),invline=1/line;
+      for(let h=miny;h<=maxy;h++){
+        let A=(minx-x)*dx+(h-y)*dy,B=(minx-x)*ex+(h-y)*ey,offset=h*W+minx;
+        for(let i=minx;i<=maxx;i++,offset++,A+=dx,B+=ex){
+          const C=1-A-B;
+          if(A<-.00001||B<-.00001||C<-.00001)continue;
+          const z=p[2]*C+q[2]*A+r[2]*B;
+          if(z<back[offset]||abs(depth[offset]-z)<1e-4)continue;
+          const t=p[7]+pu*A+pv*B;
+          let l=vis*Math.max(0,1-abs(t-Math.round(t))*invline);
+          let R=C*p[4]+A*q[4]+B*r[4],G=C*p[5]+A*q[5]+B*r[5],B0=C*p[6]+A*q[6]+B*r[6];
+          R+=(216-R)*l*.56;G+=(255-G)*l*.57;B0+=(255-B0)*l*.54;
+          const a0=(C*p[8]+A*q[8]+B*r[8]+l*.09)*opacity*(C*p[3]+A*q[3]+B*r[3]);
+          const packed=(R|0)|((G|0)<<8)|((B0|0)<<16)|(Math.min(255,a0*255)<<24);
+          if(z>depth[offset]){
+            back[offset]=depth[offset];under[offset]=top[offset];top[offset]=packed;depth[offset]=z;
+          }else{back[offset]=z;under[offset]=packed}
+        }
+      }
+    }
+  }
+  // Rasterise the union of spherical caps swept along each segment. The
+  // z-buffer resolves crossings as the model is rotated, even edge on.
+  function tube(line,r,kind,closed=true){
+    const rr=r*r,inv=1/r;
+    for(let j=0;j<(closed?line.length:line.length-1);j++){
+      const p=line[j],q=line[(j+1)%line.length];
+      if(p[3]<.12||q[3]<.12)continue;
+      const x=p[0],y=p[1],z=p[2],dx=q[0]-x,dy=q[1]-y,dz=q[2]-z;
+      const s2=dx*dx+dy*dy,len=sqrt(s2+dz*dz);
+      const ix=1/Math.max(1e-16,s2),v0=dz/Math.max(1e-9,len);
+      const x1=Math.max(0,Math.ceil(Math.min(x,q[0])-r)),x2=Math.min(W-1,Math.floor(Math.max(x,q[0])+r));
+      const y1=Math.max(0,Math.ceil(Math.min(y,q[1])-r)),y2=Math.min(H-1,Math.floor(Math.max(y,q[1])+r));
+      for(let b=y1;b<=y2;b++){
+        let off=b*W+x1;
+        const Y=b-y;
+        for(let a=x1;a<=x2;a++,off++){
+          const X=a-x;
+          let t=0;
+          if(s2>1e-10){
+            const D=X*dy-Y*dx,d=rr-D*D*ix;
+            if(d<=0)continue;
+            t=clamp((X*dx+Y*dy)*ix+v0*sqrt(d*ix),0,1);
+          }else if(dz>0)t=1;
+          const rx=X-dx*t,ry=Y-dy*t,k=rr-rx*rx-ry*ry;
+          if(k<=0)continue;
+          const rz=sqrt(k),Z=z+t*dz+rz;
+          if(Z<=strand[off])continue;
+          strand[off]=Z;marker[off]=kind;
+          const nx=rx*inv,ny=ry*inv,nz=rz*inv;
+          const l=clamp(.5+.47*(-.42*nx-.77*ny+.51*nz),.03,1);
+          const edge=(1-nz)**2, shine=Math.max(0,-.26*nx-.46*ny+.849*nz)**16;
+          const rim=clamp(.68*edge+.89*shine,0,1);
+          let R,G,B;
+          if(kind===1){
+            R=148+117*l;G=52+146*l;B=14+80*l;
+            R+=(255-R)*rim;G+=(248-G)*rim;B+=(204-B)*rim;
+          }else if(kind===2){R=249;G=38+48*l+94*rim;B=109+60*l+61*rim}
+          else if(kind===3){R=254;G=198+54*l;B=244+11*rim}
+          else {R=254;G=64+55*l+93*rim;B=140+39*l+65*rim}
+          solid[off]=Math.min(255,R)|(G<<8)|(B<<16);
+        }
+      }
+    }
+  }
+  function finish(){
+    for(let i=0;i<n;i++){
+      const k=i*4,t=depth[i],z=strand[i],m=marker[i];
+      if(z===empty&&t===empty){buffer[k+3]=0;continue}
+      const rgb=solid[i];
+      let R=rgb&255,G=(rgb>>8)&255,B=(rgb>>16)&255,A=1;
+      if(t>z){
+        const c=top[i];let a=(c>>>24)/255;
+        const u=under[i],v=back[i]>z?(u>>>24)/255:0;
+        if(!m){
+          A=a+v*(1-a);
+          if(A<.002){buffer[k+3]=0;continue}
+          R=u&255;G=(u>>8)&255;B=(u>>16)&255;a/=A;
+        }else{
+          // Keep the knot and carried material readable through the silk.
+          a*=m===1?.57:m===3?.16:.38;
+          const f=1-.27*v;R*=f;G*=f;B*=f;
+        }
+        R+=((c&255)-R)*a;G+=(((c>>8)&255)-G)*a;B+=(((c>>16)&255)-B)*a;
+      }
+      buffer[k]=R;buffer[k+1]=G;buffer[k+2]=B;buffer[k+3]=A*255;
+    }
+    ctx.putImageData(rgba,0,0);
+  }
+  return {page,tube,clear,finish};
+}
+function renderBook(ras,W,H,m,cam,options){
+  const P=projector(W,H,cam),k=cam.k;
+  ras.clear();
+  const mesh=sheet(m,options.angle,options.quick);
+  ras.page(projectSheet(P,mesh,options.contours),pageOpacity,options.contours);
+  for(const ring of m.knot)ras.tube(ring.map(P),clamp(k*.045,3.2,Math.min(W,H)*.028),1);
+  if(options.reference){
+    const path=options.reference.line.map(P);
+    const [x,y,z,a]=P(options.reference.dot),r=Math.max(6,k*.064);
+    const circle=Array.from({length:32},(_,i)=>[x+r*cos(TAU*i/32),y+r*sin(TAU*i/32),z+r*.5,a]);
+    ras.tube(circle,Math.max(1.05,k*.009),3);
+    for(let i=0;i<path.length;i+=7)ras.tube(path.slice(i,i+5),Math.max(1.1,k*.007),3,false);
+  }
+  if(options.line?.length)ras.tube(options.line.map(P),Math.max(1.7,k*.013),2);
+  if(options.dot){
+    const d=P(options.dot);
+    ras.tube([d],Math.max(4,k*.048),4);
+    ras.tube([[d[0],d[1],d[2]+k*.04,d[3]]],Math.max(2,k*.026),3);
+  }
+  ras.finish();
+}
+
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:true});
+let current=getModel(models[2]),camera={},zoom=1,angle=0,playing=false,stopAt=null;
+let ras=null,W=0,H=0,dirty=false,animating=false,lastFrame=0,qualityTimer,frameRequest,safetyTimer;
+let refining=false,activeTrack=false;
+const pointerMap=new Map();
+const gallery=$('gallery');
+const neutral=()=>{camera={tilt:current.tilt,yaw:current.yaw,roll:current.roll};zoom=1};
+function setZoom(z){zoom=clamp(z,.38,3.8);invalidate(true)}
+function drawIcon(c,m){
+  const s=128;
+  c.width=s;c.height=s;
+  // The larger halo suppresses only distant strands at undercrossings.
+  const g=c.getContext('2d');
+  const P=projector(0,0,{...m,k:1,panX:0,panY:0}),rings=m.knot.map(r=>r.map(P)),pts=rings.flat();
+  const x=pts.map(p=>p[0]),y=pts.map(p=>p[1]),a=Math.min(...x),b=Math.max(...x),d=Math.min(...y),e=Math.max(...y);
+  const k=102/Math.max(b-a,e-d),ink=new Float32Array(s*s),halo=new Float32Array(s*s);
+  ink.fill(-1e3);halo.fill(-1e3);
+  for(const r of rings)for(let j=0;j<r.length;j++){
+    const p=r[j],q=r[(j+1)%r.length];
+    const x=(p[0]-(a+b)/2)*k+64,y=(p[1]-(d+e)/2)*k+64;
+    const dx=k*(q[0]-p[0]),dy=k*(q[1]-p[1]),steps=Math.max(1,Math.ceil(hypot(dx,dy)));
+    for(let i=0;i<steps;i++){
+      const u=x+dx*i/steps,v=y+dy*i/steps,z=p[2]+(q[2]-p[2])*i/steps;
+      for(let xx=Math.floor(u)-8;xx<=u+8;xx++)for(let yy=Math.floor(v)-8;yy<=v+8;yy++){
+        const d=(xx-u)**2+(yy-v)**2,l=yy*s+xx;
+        if(d<=59)halo[l]=Math.max(halo[l],z);
+        if(d<=13)ink[l]=Math.max(ink[l],z);
+      }
+    }
+  }
+  g.fillStyle='#73f2e3';
+  for(let i=0;i<ink.length;i++)if(ink[i]>-999&&halo[i]-ink[i]<.38)g.fillRect(i%s,Math.floor(i/s),1,1);
+}
+// Draw the chooser only once. The numerical knots need just their outlines.
+function buildCatalog(){
+  for(const m of models){
+    const button=document.createElement('button');
+    button.innerHTML='<canvas aria-hidden="true"></canvas><span></span><svg aria-hidden="true"><use href="#i-check"/></svg>';
+    button.querySelector('span').textContent=m.title;
+    button.onclick=()=>{
+      gallery.close();
+      if(current!==m)selectModel(m);
+    };
+    m.tile=button;
+    $('catalog').append(button);
+    let knot=m.knot;
+    if(!knot){
+      if(m.word)knot=(m.recipe??=homogeneousBraid(m.word)).boundaries;
+      else if(m.repeats)knot=weavingEngine(10,1.08,m.repeats).boundaries;
+      else knot=getModel(m).knot;
+    }
+    drawIcon(button.querySelector('canvas'),{...m,knot});
+  }
+}
+function selectModel(m){
+  pause();
+  if(current!==m&&current.numeric)current.paths=null;
+  current=getModel(m);angle=0;neutral();scrubBase=null;
+  $('name').textContent=m.title;
+  canvas.setAttribute('aria-label',m.title+'. Drag to rotate and pinch or scroll to zoom.');
+  invalidate();
+}
+function progress(el){el.style.setProperty('--t',(el.value/el.max*100)+'%')}
+function atEnd(){return activeTrack&&angle>=current.limit*360-1e-6}
+function turnNumber(){return Math.floor((angle+1e-7)/360)}
+function within(){return angle>0&&angle%360===0?360:angle%360}
+function showTrack(v){
+  activeTrack=$('trace').checked=v;
+  if(v&&angle>current.limit*360)angle=within();
+  invalidate();
+}
+function updateLabels(){
+  const a=within(),n=turnNumber();
+  $('phase').value=a;
+  const actual=a%1===.5&&!playing?a:Math.round(a);
+  $('degrees').textContent=actual+'°';
+  progress($('phase'));
+  $('turns').hidden=!activeTrack;
+  const turns=n+(n===1?' turn':' turns');
+  if($('turns').textContent!==turns)$('turns').textContent=turns;
+  const action=atEnd()?'Replay':'One turn';
+  if($('turn').lastChild.textContent!==action){
+    $('turn').lastChild.textContent=action;
+    $('turn').title=atEnd()?'Start over and follow the first turn':'Animate to the next return';
+  }
+}
+function render(quick){
+  updateLabels();
+  const box=canvas.getBoundingClientRect();
+  const upper=$('choose').getBoundingClientRect().bottom;
+  const lower=document.querySelector('footer').getBoundingClientRect().top;
+  const h=Math.max(65,lower-upper),w=box.width;
+  const scale=Math.min(quick?1.12:2.6,Math.max(1,window.devicePixelRatio)*(quick?1:1.36),
+    Math.sqrt((quick?540000:2600000)/(box.width*box.height)));
+  const width=Math.max(1,Math.round(box.width*scale)),height=Math.max(1,Math.round(box.height*scale));
+  if(!ras||W!==width||H!==height){
+    canvas.width=W=width;canvas.height=H=height;
+    ras=raster(ctx,W,H);
+  }
+  const f=frame(current);
+  const k=Math.min(w*(w<610?.855:.824)/f.w,h*.9/f.h)*scale*zoom;
+  const cam={...camera,k,panX:-k*f.x,panY:(upper+h/2)*scale-H/2-k*f.y};
+  const opt={quick,angle:(angle%360)*PI/180,contours:$('contours').checked};
+  if(activeTrack){
+    const mark=transport(current,angle*PI/180);
+    opt.line=mark.line;opt.dot=mark.dot;
+    if(within()===360)opt.reference=transport(current,0);
+  }
+  renderBook(ras,W,H,current,cam,opt);
+}
+function schedule(){
+  if(animating)return;
+  animating=true;
+  // Coalesce pointer events. Some embedded previews throttle frame callbacks.
+  frameRequest=requestAnimationFrame(tick);
+  safetyTimer=setTimeout(tick,55);
+}
+function invalidate(quick=false){
+  dirty=true;refining=quick;
+  clearTimeout(qualityTimer);
+  if(quick&&!playing)qualityTimer=setTimeout(()=>invalidate(),145);
+  schedule();
+}
+function tick(){
+  cancelAnimationFrame(frameRequest);clearTimeout(safetyTimer);animating=false;
+  if(document.hidden)return;
+  if(playing){
+    const now=performance.now();
+    const delta=clamp((now-lastFrame)*.001,0,.24);lastFrame=now;
+    angle+=delta*45*(+$('speed').value);
+    let goal=stopAt;
+    if(activeTrack&&current.numeric)goal=Math.min(goal??Infinity,current.limit*360);
+    if(goal!==null&&angle>=goal){angle=goal;pause()}
+    dirty=true;
+  }
+  if(dirty){dirty=false;render(playing||refining)}
+  if(playing)schedule();
+}
+function playIcon(){
+  $('play').querySelector('use').setAttribute('href',playing?'#i-pause':'#i-play');
+  $('play').setAttribute('aria-label',playing?'Pause':'Play');
+}
+function pause(){
+  playing=false;stopAt=null;refining=false;
+  playIcon();invalidate();
+}
+function start(target=null){
+  if(atEnd())angle=0;
+  stopAt=target;lastFrame=performance.now();playing=true;playIcon();schedule();
+}
+function oneTurn(){
+  if(!activeTrack)showTrack(true);
+  if(atEnd())angle=0;
+  start(360*(turnNumber()+1));
+}
+function resetPhase(){pause();angle=0;invalidate()}
+function togglePlay(){if(playing)pause();else start()}
+$('play').onclick=togglePlay;$('rewind').onclick=resetPhase;$('turn').onclick=oneTurn;
+let scrubBase=null;
+$('phase').oninput=e=>{
+  pause();
+  scrubBase??=Math.max(0,Math.ceil(angle/360)-1)*360;
+  angle=scrubBase+Number(e.target.value);
+  invalidate(true);
+};
+$('phase').onchange=()=>{scrubBase=null;invalidate()};
+$('contours').onchange=()=>invalidate();
+$('trace').onchange=e=>showTrack(e.target.checked);
+$('choose').onclick=()=>{
+  pause();
+  if(!$('catalog').childElementCount)buildCatalog();
+  for(const m of models)m.tile.setAttribute('aria-pressed',String(m===current));
+  gallery.showModal();
+  gallery.scrollTop=0;
+  current.tile.focus({preventScroll:true});
+};
+$('galleryClose').onclick=()=>gallery.close();
+gallery.onclick=e=>{
+  if(e.target!==gallery)return;
+  const r=gallery.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)gallery.close();
+};
+$('zoomIn').onclick=()=>setZoom(zoom*1.22);
+$('zoomOut').onclick=()=>setZoom(zoom/1.22);
+function resetView(){neutral();invalidate()}
+$('home').onclick=resetView;canvas.ondblclick=resetView;
+if(!document.fullscreenEnabled)$('expand').hidden=true;
+$('expand').onclick=async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+  catch{$('expand').hidden=true}
+};
+document.onfullscreenchange=()=>{
+  $('expand').querySelector('use').setAttribute('href',document.fullscreenElement?'#i-min':'#i-max');
+  $('expand').setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Full screen');
+  invalidate();
+};
+function rotate(dx,dy){
+  camera.yaw+=dx*.008;
+  camera.tilt+=dy*.008;
+  invalidate(true);
+}
+function gap(){
+  const [a,b]=pointerMap.values();return a&&b?Math.max(.5,hypot(a.x-b.x,a.y-b.y)):0;
+}
+canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId);
+  pointerMap.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  canvas.classList.add('drag');
+};
+canvas.onpointermove=e=>{
+  const p=pointerMap.get(e.pointerId);if(!p)return;
+  const d=gap(),x=e.clientX,y=e.clientY;
+  pointerMap.set(e.pointerId,{x,y});
+  if(d)setZoom(zoom*gap()/d);else rotate(x-p.x,y-p.y);
+};
+canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{
+  pointerMap.delete(e.pointerId);if(!pointerMap.size){canvas.classList.remove('drag');invalidate()}
+};
+canvas.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-.0014*e.deltaY*(e.deltaMode===1?15:1)))},{passive:false});
+window.addEventListener('keydown',e=>{
+  if(gallery.open)return;
+  if(e.target.matches('input,select,button,a'))return;
+  if(e.code==='Space'){togglePlay();e.preventDefault()}
+  if(e.key.toLowerCase()==='r')resetView();
+  if(e.key==='+'||e.key==='=')setZoom(zoom*1.15);
+  if(e.key==='-')setZoom(zoom/1.15);
+  if(e.key.startsWith('Arrow')){
+    const d=e.key==='ArrowLeft'||e.key==='ArrowUp'?-14:14;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight')rotate(d,0);else rotate(0,d);
+    e.preventDefault();
+  }
+});
+window.addEventListener('resize',()=>invalidate());
+document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();invalidate()});
+drawIcon($('logo'),current);
+selectModel(current);
+</script>
+</body>
+</html>

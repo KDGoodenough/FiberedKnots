@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08101c">
+  <title>Fibered Knots</title>
+  <style>/*STYLE*/</style>
+</head>
+<body>
+  <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-max" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M4 8h4V4m8 0v4h4M4 16h4v4m8 0v-4h4"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 2.1 8M4 4v6h6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M6.5 4.9a1.2 1.2 0 0 1 1.8-1.1L21 11a1.2 1.2 0 0 1 0 2L8.3 20.2a1.2 1.2 0 0 1-1.8-1.1Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M4.6 16.8A8.6 8.6 0 1 1 12 21m-2-4-5.8.2L4 11.4"/></symbol>
+    <symbol id="i-start" viewBox="0 0 24 24"><path d="M5 5v14m14-14L9 12l10 7Z"/></symbol>
+  </svg>
+  <main>
+    <div class="backdrop"></div>
+    <canvas id="scene" tabindex="0" aria-label="Trefoil. Drag to rotate and pinch or scroll to zoom."></canvas>
+    <header>
+      <div class="brand">
+        <canvas id="logo" width="128" height="128" aria-hidden="true"></canvas>
+        <span>Fibered Knots</span>
+      </div>
+      <h1>
+        <button id="choose" aria-haspopup="dialog" aria-controls="gallery" title="Choose a knot">
+          <span id="name">Trefoil</span><svg aria-hidden="true"><use href="#i-down"/></svg>
+        </button>
+      </h1>
+      <button id="expand" class="outlined square" aria-label="Full screen" title="Full screen"><svg><use href="#i-max"/></svg></button>
+    </header>
+    <div class="camera panel">
+      <button id="zoomIn" aria-label="Zoom in" title="Zoom in"><svg><use href="#i-plus"/></svg></button>
+      <button id="zoomOut" aria-label="Zoom out" title="Zoom out"><svg><use href="#i-minus"/></svg></button>
+      <button id="home" aria-label="Reset camera" title="Reset camera"><svg><use href="#i-reset"/></svg></button>
+    </div>
+    <footer>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="contours" checked><i></i>Contour lines</label>
+        <label class="toggle"><input type="checkbox" id="trace"><i></i>Track a loop</label>
+      </div>
+      <div class="bar panel">
+        <button id="play" aria-label="Play" title="Play or pause (space)"><svg><use href="#i-play"/></svg></button>
+        <button id="rewind" aria-label="Back to start" title="Back to start"><svg><use href="#i-start"/></svg></button>
+        <div class="slider">
+          <div class="row"><label for="phase">Page angle</label><span id="turns" hidden></span><output id="degrees" for="phase">0°</output></div>
+          <input id="phase" type="range" min="0" max="360" step="0.5" value="0">
+        </div>
+        <label class="speed outlined">
+          <select id="speed" aria-label="Playback speed">
+            <option value=".25">¼×</option><option value=".5">½×</option>
+            <option value="1" selected>1×</option><option value="2">2×</option>
+          </select>
+          <svg><use href="#i-down"/></svg>
+        </label>
+        <button id="turn" class="outlined" title="Animate to the next return"><svg><use href="#i-turn"/></svg>One turn</button>
+      </div>
+    </footer>
+  </main>
+  <dialog id="gallery" aria-labelledby="galleryTitle">
+    <div class="dialogHeader">
+      <h2 id="galleryTitle">Choose a knot</h2>
+      <button class="square" id="galleryClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div id="catalog"></div>
+  </dialog>
+  <script>/*CODE*/</script>
+</body>
+</html>
